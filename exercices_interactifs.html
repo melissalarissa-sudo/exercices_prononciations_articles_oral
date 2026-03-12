@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercices Interactifs — Français A1</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:         #0F1923;
+  --surface:    #1A2635;
+  --surface2:   #223045;
+  --border:     #2E4060;
+  --blue:       #3B82F6;
+  --blue-lt:    #60A5FA;
+  --blue-glow:  rgba(59,130,246,0.25);
+  --green:      #10B981;
+  --green-lt:   #34D399;
+  --green-glow: rgba(16,185,129,0.2);
+  --orange:     #F59E0B;
+  --orange-lt:  #FCD34D;
+  --red:        #EF4444;
+  --red-lt:     #FCA5A5;
+  --purple:     #8B5CF6;
+  --text:       #E2EBF5;
+  --muted:      #7A93B0;
+  --radius:     14px;
+  --radius-sm:  8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 40% at 15% 20%, rgba(59,130,246,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse 50% 35% at 85% 80%, rgba(139,92,246,0.07) 0%, transparent 60%);
+}
+header {
+  position: relative; z-index: 1; padding: 2rem 2rem 1.2rem; text-align: center;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(59,130,246,.06) 0%, transparent 100%);
+}
+header h1 {
+  font-family: 'Lora', serif; font-size: clamp(1.4rem, 4vw, 2.2rem);
+  background: linear-gradient(135deg, #60A5FA, #C4B5FD);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+header p { color: var(--muted); margin-top: .4rem; font-size: .88rem; }
+.tabs {
+  display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap;
+  padding: 1rem; border-bottom: 1px solid var(--border); position: relative; z-index: 1;
+}
+.tab-btn {
+  background: var(--surface); border: 1.5px solid var(--border); color: var(--muted);
+  border-radius: 99px; padding: .45rem 1rem; font-size: .82rem;
+  font-family: 'Sora', sans-serif; font-weight: 600; cursor: pointer; transition: all .2s;
+}
+.tab-btn:hover { border-color: var(--blue); color: var(--blue-lt); }
+.tab-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 0 16px var(--blue-glow); }
+main { max-width: 820px; margin: 0 auto; padding: 1.5rem 1rem 4rem; position: relative; z-index: 1; }
+.section { display: none; }
+.section.active { display: block; }
+.sec-title { font-family: 'Lora', serif; font-size: 1.2rem; font-weight: 600; margin-bottom: .35rem; }
+.sec-desc  { color: var(--muted); font-size: .88rem; font-weight: 300; margin-bottom: 1.2rem; line-height: 1.6; }
+.rule-card {
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--blue);
+  border-radius: var(--radius); padding: .9rem 1.1rem; margin-bottom: 1rem; font-size: .88rem; line-height: 1.7;
+}
+.rule-card.orange { border-left-color: var(--orange); }
+.rule-card.green  { border-left-color: var(--green); }
+.rule-card b { color: var(--blue-lt); }
+.rule-card.orange b { color: var(--orange-lt); }
+.rule-card.green  b { color: var(--green-lt); }
+.phoneme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .7rem; margin-bottom: 1.2rem; }
+.phoneme-card {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+  padding: 1rem; text-align: center; cursor: pointer; transition: all .2s;
+}
+.phoneme-card:hover { border-color: var(--blue); transform: translateY(-2px); background: var(--surface2); }
+.phoneme-card .sound { font-family: 'Lora', serif; font-size: 1.9rem; color: var(--blue-lt); display: block; margin-bottom: .25rem; }
+.phoneme-card .phon  { font-size: .75rem; color: var(--muted); margin-bottom: .4rem; font-style: italic; }
+.phoneme-card .exs   { font-size: .82rem; color: var(--text); line-height: 1.5; }
+.phoneme-card .pico  {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; background: var(--blue); border-radius: 50%;
+  margin-top: .5rem; font-size: .65rem; color: #fff; transition: transform .15s;
+}
+.phoneme-card:hover .pico { transform: scale(1.15); }
+hr.div { border: none; border-top: 1px solid var(--border); margin: 1.4rem 0; }
+.listen-item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: .85rem 1rem; margin-bottom: .6rem;
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; transition: border-color .2s;
+}
+.listen-item:hover { border-color: var(--blue); }
+.lw { font-family: 'Lora', serif; font-size: 1.05rem; font-weight: 600; flex: 1; min-width: 100px; }
+.lw span { color: var(--orange-lt); }
+.lphon { font-size: .78rem; color: var(--muted); font-style: italic; min-width: 70px; }
+.btn {
+  display: inline-flex; align-items: center; gap: .35rem;
+  border-radius: 99px; padding: .38rem .85rem;
+  font-size: .78rem; font-family: 'Sora', sans-serif; font-weight: 600;
+  cursor: pointer; transition: all .15s; border: none; white-space: nowrap;
+}
+.btn-blue { background: var(--surface2); border: 1.5px solid var(--blue); color: var(--blue-lt); }
+.btn-blue:hover { background: var(--blue); color: #fff; }
+.btn-slow { background: var(--surface2); border: 1.5px solid var(--orange); color: var(--orange-lt); }
+.btn-slow:hover { background: var(--orange); color: #fff; }
+.btn-check { background: var(--blue); border: none; color: #fff; padding: .48rem 1.2rem; font-size: .85rem; }
+.btn-check:hover { background: #2563EB; box-shadow: 0 0 14px var(--blue-glow); }
+.btn-reset { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: .48rem 1rem; font-size: .82rem; }
+.btn-reset:hover { border-color: var(--muted); color: var(--text); }
+.btn-rec {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: var(--surface2); border: 2px solid var(--red); color: var(--red-lt);
+  border-radius: 99px; padding: .42rem 1rem;
+  font-size: .8rem; font-family: 'Sora', sans-serif; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+}
+.btn-rec:hover { background: rgba(239,68,68,.15); }
+.btn-rec.recording { background: var(--red); color: #fff; animation: prec 1s infinite; }
+@keyframes prec { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)} 50%{box-shadow:0 0 0 7px rgba(239,68,68,0)} }
+.rdot { width: 9px; height: 9px; background: currentColor; border-radius: 50%; flex-shrink: 0; }
+.btn-rec.recording .rdot { animation: blink .6s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.rec-zone {
+  background: var(--surface); border: 1.5px dashed var(--border);
+  border-radius: var(--radius); padding: 1rem; margin-top: .5rem; text-align: center;
+}
+.rec-status { font-size: .78rem; color: var(--muted); margin-top: .4rem; min-height: 1rem; }
+.audio-pb { margin-top: .6rem; display: none; }
+.audio-pb audio { width: 100%; height: 34px; border-radius: 6px; }
+.ex-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.2rem; margin-bottom: .9rem;
+}
+.ex-card h3 { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .7rem; }
+.ex-card h3 span { color: var(--blue-lt); text-transform: none; }
+.mcq-q { font-family: 'Lora', serif; font-size: 1rem; margin-bottom: .7rem; line-height: 1.5; }
+.mcq-opts { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .4rem; }
+.mcq-opt {
+  background: var(--surface2); border: 1.5px solid var(--border); color: var(--text);
+  border-radius: var(--radius-sm); padding: .4rem .9rem; font-size: .88rem;
+  font-family: 'Sora', sans-serif; cursor: pointer; transition: all .15s;
+}
+.mcq-opt:hover:not(:disabled) { border-color: var(--blue); color: var(--blue-lt); }
+.mcq-opt.correct { background: rgba(16,185,129,.15); border-color: var(--green); color: var(--green-lt); }
+.mcq-opt.wrong   { background: rgba(239,68,68,.12);  border-color: var(--red);   color: var(--red-lt); }
+.mcq-opt:disabled { opacity: .75; cursor: default; }
+.fill-in {
+  background: var(--surface2); border: 1.5px solid var(--border); color: var(--text);
+  border-radius: var(--radius-sm); padding: .35rem .6rem;
+  font-size: .95rem; font-family: 'Lora', serif; width: 80px; text-align: center;
+  outline: none; transition: border-color .2s; vertical-align: middle;
+}
+.fill-in:focus { border-color: var(--blue); }
+.fill-in.correct { border-color: var(--green); background: rgba(16,185,129,.1); color: var(--green-lt); }
+.fill-in.wrong   { border-color: var(--red);   background: rgba(239,68,68,.08); color: var(--red-lt); }
+.feedback {
+  font-size: .83rem; padding: .45rem .8rem; border-radius: var(--radius-sm);
+  margin-top: .6rem; display: none; font-weight: 500; line-height: 1.5;
+}
+.feedback.ok { background: var(--green-glow); color: var(--green-lt); border: 1px solid var(--green); }
+.feedback.ko { background: rgba(239,68,68,.1); color: var(--red-lt);  border: 1px solid var(--red); }
+.score-bar {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: .7rem 1.1rem; display: flex; align-items: center; gap: .9rem; margin-bottom: 1.1rem;
+}
+.slabel { font-size: .82rem; color: var(--muted); font-weight: 600; }
+.sval   { font-size: 1.15rem; font-weight: 800; color: var(--blue-lt); }
+.sprg   { flex: 1; height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+.sfill  { height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 99px; transition: width .4s ease; }
+.oral-item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1.1rem; margin-bottom: .8rem;
+}
+.oral-prompt { font-family: 'Lora', serif; font-size: .98rem; margin-bottom: .25rem; }
+.oral-hint   { font-size: .78rem; color: var(--muted); font-style: italic; margin-bottom: .7rem; }
+.oral-ctrls  { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
+.badge {
+  display: inline-block; background: var(--surface2); border: 1px solid var(--border);
+  color: var(--muted); border-radius: 99px; padding: .15rem .6rem;
+  font-size: .72rem; font-weight: 600; margin-left: .4rem; vertical-align: middle;
+}
+::-webkit-scrollbar{width:5px} ::-webkit-scrollbar-track{background:var(--bg)} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exercices Interactifs &#8212; Francais A1</h1>
+  <p>Prononciation &bull; Articles définis &amp; indéfinis &bull; Production orale</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="prononciation">Prononciation</button>
+  <button class="tab-btn" data-tab="ecoute">Écouter &amp; Répéter</button>
+  <button class="tab-btn" data-tab="articles">Exercices Articles</button>
+  <button class="tab-btn" data-tab="oral">Production Orale</button>
+</nav>
+
+<main>
+
+<div id="tab-prononciation" class="section active">
+  <div class="sec-title">Les terminaisons difficiles</div>
+  <div class="sec-desc">
+    En français, les terminaisons <b style="color:var(--orange-lt)">-er</b>,
+    <b style="color:var(--orange-lt)">-ez</b>,
+    <b style="color:var(--orange-lt)">-et</b> et
+    <b style="color:var(--orange-lt)">-e</b> final muet se prononcent toutes de la même façon :
+    <b style="color:var(--blue-lt)">[e]</b> comme dans &laquo; ete &raquo;.
+  </div>
+  <div class="rule-card orange">
+    <b>Règle d&#8217;or :</b> Ces 4 terminaisons = 1 seul son [e]<br>
+    <span style="font-family:'Lora',serif;font-size:1.05rem;color:var(--orange-lt)">
+      parler &nbsp;=&nbsp; parlez &nbsp;=&nbsp; poulet &nbsp;=&nbsp; table
+    </span><br>
+    <span style="font-size:.82rem;color:var(--muted)">Le T de -et et le Z de -ez ne se prononcent PAS !</span>
+  </div>
+  <div class="phoneme-grid" id="phoneme-grid"></div>
+  <hr class="div">
+  <div class="sec-title" style="font-size:1rem;margin-bottom:.6rem">Paires minimales &#8212; Entraîne ton oreille</div>
+  <div class="rule-card"><b>Comment utiliser :</b> Écoute les deux mots, puis enregistre-toi et compare !</div>
+  <div id="pairs-list"></div>
+  <hr class="div">
+  <div class="sec-title" style="font-size:1rem;margin-bottom:.3rem">
+    Quiz &#8212; Même son ou son différent ?<span class="badge" id="pron-badge">0 / 0</span>
+  </div>
+  <div class="sec-desc">Ces deux mots ont-ils la même terminaison sonore ?</div>
+  <div id="pron-quiz"></div>
+</div>
+
+<div id="tab-ecoute" class="section">
+  <div class="sec-title">Écouter et répéter</div>
+  <div class="sec-desc">Écoute chaque mot ou phrase, enregistre ta voix, et compare !</div>
+  <div class="rule-card orange">
+    <b>Rappel visuel :</b>
+    <span style="font-family:'Lora',serif">
+      parl<b style="color:var(--orange-lt)">er</b> &nbsp;|&nbsp;
+      parl<b style="color:var(--orange-lt)">ez</b> &nbsp;|&nbsp;
+      poul<b style="color:var(--orange-lt)">et</b> &nbsp;|&nbsp;
+      tabl<b style="color:var(--orange-lt)">e</b>
+    </span>
+    &nbsp;&#8594; tous ces sons = [e]
+  </div>
+  <div class="sec-title" style="font-size:.9rem;margin-bottom:.6rem">Mots isolés</div>
+  <div id="words-list"></div>
+  <hr class="div">
+  <div class="sec-title" style="font-size:.9rem;margin-bottom:.6rem">Phrases complètes</div>
+  <div id="sentences-list"></div>
+</div>
+
+<div id="tab-articles" class="section">
+  <div class="sec-title">Exercices &#8212; Articles définis et indéfinis</div>
+  <div class="sec-desc">Rappel rapide, puis exercices progressifs avec correction immédiate.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1.1rem">
+    <div class="rule-card">
+      <b>Articles définis</b><br>
+      <span style="font-family:'Lora',serif;color:var(--blue-lt)">le / la / l&#8217; / les</span><br>
+      <span style="font-size:.8rem;color:var(--muted)">chose connue, spécifique</span>
+    </div>
+    <div class="rule-card orange">
+      <b>Articles indéfinis</b><br>
+      <span style="font-family:'Lora',serif;color:var(--orange-lt)">un / une / des</span><br>
+      <span style="font-size:.8rem;color:var(--muted)">chose non spécifique, 1ère mention</span>
+    </div>
+  </div>
+  <div class="score-bar">
+    <span class="slabel">Score</span>
+    <span class="sval" id="art-score">0 / 0</span>
+    <div class="sprg"><div class="sfill" id="art-fill" style="width:0%"></div></div>
+  </div>
+  <div id="articles-quiz"></div>
+</div>
+
+<div id="tab-oral" class="section">
+  <div class="sec-title">Production orale</div>
+  <div class="sec-desc">Lis la consigne, écoute le modèle, puis enregistre ta réponse à voix haute !</div>
+  <div class="rule-card green">
+    <b>Comment faire :</b> Clique sur &#171; Modèle &#187; pour entendre la bonne réponse,
+    puis clique sur &#171; Enregistrer &#187; et parle clairement dans ton micro.
+  </div>
+  <div id="oral-list"></div>
+</div>
+
+</main>
+
+<script>
+(function() {
+
+// ── SPEECH ────────────────────────────────────────────────
+function getFrVoice() {
+  var voices = window.speechSynthesis.getVoices();
+  for (var i = 0; i < voices.length; i++) {
+    if (voices[i].lang && voices[i].lang.indexOf('fr') === 0) return voices[i];
+  }
+  return null;
+}
+
+function makeUtt(text, slow) {
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang  = 'fr-FR';
+  u.rate  = slow ? 0.32 : 0.88;
+  u.pitch = 1.05;
+  var fr = getFrVoice();
+  if (fr) u.voice = fr;
+  return u;
+}
+
+function speak(text, slow) {
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(makeUtt(text, slow));
+}
+
+// Prononce une séquence : [{text, rate}] avec pause entre chaque
+// rate optionnel : 'slow', 'normal', 'announce' (légèrement plus lent pour les phrases d'annonce)
+function speakSequence(segments) {
+  window.speechSynthesis.cancel();
+
+  function rateFor(type) {
+    if (type === 'slow')     return 0.32;
+    if (type === 'announce') return 0.82;
+    return 0.88; // normal
+  }
+
+  function playNext(idx) {
+    if (idx >= segments.length) return;
+    var seg = segments[idx];
+    var u = new SpeechSynthesisUtterance(seg.text);
+    u.lang  = 'fr-FR';
+    u.rate  = rateFor(seg.rate);
+    u.pitch = seg.rate === 'announce' ? 1.1 : 1.05;
+    var fr = getFrVoice();
+    if (fr) u.voice = fr;
+    var pause = seg.pause || 500;
+    u.onend = function() {
+      setTimeout(function() { playNext(idx + 1); }, pause);
+    };
+    window.speechSynthesis.speak(u);
+  }
+  playNext(0);
+}
+
+if (window.speechSynthesis.onvoiceschanged !== undefined) {
+  window.speechSynthesis.onvoiceschanged = function() { window.speechSynthesis.getVoices(); };
+}
+
+// ── RECORDING ────────────────────────────────────────────
+var activeRecorder = null;
+var activeChunks   = [];
+
+function toggleRecord(btn, pbId) {
+  if (btn.classList.contains('recording')) {
+    if (activeRecorder && activeRecorder.state === 'recording') activeRecorder.stop();
+    return;
+  }
+  if (activeRecorder && activeRecorder.state === 'recording') activeRecorder.stop();
+
+  // Cherche .rec-status en remontant jusqu'à 5 niveaux dans le DOM
+  var statusEl = null;
+  var node = btn;
+  for (var up = 0; up < 5; up++) {
+    node = node.parentNode;
+    if (!node) break;
+    statusEl = node.querySelector('.rec-status');
+    if (statusEl) break;
+  }
+  function setStatus(msg) { if (statusEl) statusEl.textContent = msg; }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setStatus('Microphone non supporte sur ce navigateur.'); return;
+  }
+
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+    var candidates = [
+      'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus',
+      'audio/ogg', 'audio/mp4', ''
+    ];
+    var mimeType = '';
+    for (var c = 0; c < candidates.length; c++) {
+      if (!candidates[c] || (window.MediaRecorder && MediaRecorder.isTypeSupported(candidates[c]))) {
+        mimeType = candidates[c]; break;
+      }
+    }
+    var options = mimeType ? { mimeType: mimeType } : {};
+    try {
+      activeRecorder = new MediaRecorder(stream, options);
+    } catch(e) {
+      activeRecorder = new MediaRecorder(stream);
+    }
+    activeChunks = [];
+
+    activeRecorder.ondataavailable = function(e) {
+      if (e.data && e.data.size > 0) activeChunks.push(e.data);
+    };
+    activeRecorder.onstop = function() {
+      stream.getTracks().forEach(function(t) { t.stop(); });
+      var type = mimeType || 'audio/webm';
+      var blob = new Blob(activeChunks, { type: type });
+      var url  = URL.createObjectURL(blob);
+      var pb   = document.getElementById(pbId);
+      if (pb) {
+        pb.querySelector('audio').src = url;
+        pb.style.display = 'block';
+
+        // Nom de fichier : date + id de l'exercice
+        var ext = type.indexOf('ogg') !== -1 ? 'ogg' : type.indexOf('mp4') !== -1 ? 'mp4' : 'webm';
+        var now = new Date();
+        var stamp = now.getFullYear() + '-'
+          + String(now.getMonth()+1).padStart(2,'0') + '-'
+          + String(now.getDate()).padStart(2,'0') + '_'
+          + String(now.getHours()).padStart(2,'0') + 'h'
+          + String(now.getMinutes()).padStart(2,'0');
+        var filename = 'enregistrement_' + pbId + '_' + stamp + '.' + ext;
+
+        // Crée ou met à jour le bouton télécharger
+        var existing = pb.querySelector('.btn-dl');
+        if (existing) existing.remove();
+        var dlBtn = document.createElement('a');
+        dlBtn.className = 'btn btn-dl';
+        dlBtn.href = url;
+        dlBtn.download = filename;
+        dlBtn.innerHTML = '&#8681; Télécharger';
+        dlBtn.style.cssText = 'margin-top:.4rem;display:inline-flex;background:var(--green);color:#fff;border:none;text-decoration:none;';
+        pb.appendChild(dlBtn);
+      }
+      btn.classList.remove('recording');
+      btn.innerHTML = '<span class="rdot"></span> Ré-enregistrer';
+      setStatus('Terminé ! Écoute et télécharge ton enregistrement.');
+      activeRecorder = null;
+    };
+    activeRecorder.onerror = function() {
+      btn.classList.remove('recording');
+      btn.innerHTML = '<span class="rdot"></span> Enregistrer';
+      setStatus('Erreur micro. Réessaie.');
+      stream.getTracks().forEach(function(t) { t.stop(); });
+    };
+
+    activeRecorder.start(100);
+    btn.classList.add('recording');
+    btn.innerHTML = '<span class="rdot"></span> Arrêter';
+    setStatus('Enregistrement en cours... Parle maintenant\u00a0!');
+
+  }).catch(function(err) {
+    var msg = 'Micro inaccessible.';
+    if (err.name === 'NotAllowedError') msg = 'Permission micro refusée. Autorise le micro dans le navigateur.';
+    else if (err.name === 'NotFoundError') msg = 'Aucun micro détecté.';
+    setStatus(msg);
+  });
+}
+
+// ── SCORES ───────────────────────────────────────────────
+var artOk = 0, artTot = 0, pronOk = 0, pronTot = 0;
+function updateArt() {
+  document.getElementById('art-score').textContent = artOk + ' / ' + artTot;
+  var pct = artTot > 0 ? Math.round(artOk / artTot * 100) : 0;
+  document.getElementById('art-fill').style.width = pct + '%';
+}
+function updatePron() {
+  document.getElementById('pron-badge').textContent = pronOk + ' / ' + pronTot;
+}
+
+// ── HELPERS ──────────────────────────────────────────────
+function bindSpeakBtns(parent) {
+  var btns = parent.querySelectorAll('[data-speak]');
+  for (var i = 0; i < btns.length; i++) {
+    (function(b) {
+      b.addEventListener('click', function() {
+        speak(b.getAttribute('data-speak'), b.getAttribute('data-slow') === '1');
+      });
+    })(btns[i]);
+  }
+}
+function bindRecBtns(parent) {
+  var btns = parent.querySelectorAll('.btn-rec');
+  for (var i = 0; i < btns.length; i++) {
+    (function(b) {
+      b.addEventListener('click', function() { toggleRecord(b, b.getAttribute('data-pb')); });
+    })(btns[i]);
+  }
+}
+function makeRecZone(id) {
+  return '<div class="rec-zone">'
+       + '<button class="btn-rec" data-pb="' + id + '"><span class="rdot"></span> Enregistrer ma prononciation</button>'
+       + '<div class="rec-status"></div>'
+       + '<div class="audio-pb" id="' + id + '"><audio controls></audio></div>'
+       + '</div>';
+}
+function makeSmallRec(id) {
+  return '<button class="btn-rec" data-pb="' + id + '" style="padding:.32rem .75rem;font-size:.72rem">'
+       + '<span class="rdot"></span> Rec</button>'
+       + '<div class="audio-pb" id="' + id + '" style="margin:.3rem 0 0"><audio controls></audio></div>';
+}
+
+// ── DATA ─────────────────────────────────────────────────
+var phonemes = [
+  { sound:'-ER', phon:'[e] son fermé',      exs:'parl<b>er</b><br>mang<b>er</b><br>chant<b>er</b>', say:'parler, manger, chanter' },
+  { sound:'-EZ', phon:'[e] — le Z est muet', exs:'parl<b>ez</b><br>mang<b>ez</b><br>dans<b>ez</b>',  say:'parlez, mangez, dansez' },
+  { sound:'-ET', phon:'[e] — le T est muet', exs:'poul<b>et</b><br>bouqu<b>et</b><br>tick<b>et</b>', say:'poulet, bouquet, ticket' },
+  { sound:'-E',  phon:'muet en fin de mot',  exs:'tabl<b>e</b><br>pomm<b>e</b><br>phras<b>e</b>',    say:'table, pomme, phrase' },
+];
+
+var pairs = [
+  { a:'chanter', b:'chantez', note:'Infinitif vs vous' },
+  { a:'parler',  b:'parlez',  note:'Infinitif vs vous' },
+  { a:'poulet',  b:'bouquet', note:'Deux mots en -et' },
+  { a:'manger',  b:'mangez',  note:'Même son, formes différentes' },
+  { a:'table',   b:'parler',  note:'E muet vs -er' },
+];
+
+var pronQuizData = [
+  { q:'&laquo;&nbsp;parler&nbsp;&raquo; et &laquo;&nbsp;parlez&nbsp;&raquo; ont-ils le même son final&nbsp;?',
+    opts:['Oui, même son [e]', 'Non, sons différents'],
+    ans:0, expl:'Oui ! Les deux font [e]. Le Z de -ez est muet.' },
+  { q:'&laquo;&nbsp;poulet&nbsp;&raquo; et &laquo;&nbsp;ballet&nbsp;&raquo; ont-ils le même son final&nbsp;?',
+    opts:['Oui, même son [e]', 'Non, sons différents'],
+    ans:0, expl:'Oui ! Les deux finissent en [e]. Le T est muet dans les deux cas.' },
+  { q:'&laquo;&nbsp;table&nbsp;&raquo; et &laquo;&nbsp;chanter&nbsp;&raquo; ont-ils le même son final&nbsp;?',
+    opts:['Oui, même son [e]', 'Non, sons différents'],
+    ans:0, expl:'Oui ! Le E muet de "table" et le -ER de "chanter" font tous les deux [e].' },
+  { q:'&laquo;&nbsp;vous mangez&nbsp;&raquo; : comment se prononce le Z final&nbsp;?',
+    opts:['Il se prononce [z]', 'Il est muet — on ne le prononce pas'],
+    ans:1, expl:'Le Z de -ez est toujours muet. On dit [man-je], pas [man-gez].' },
+  { q:'&laquo;&nbsp;ticket&nbsp;&raquo; : comment se prononce le T final&nbsp;?',
+    opts:['Il est muet — on dit [ti-ke]', 'Il se prononce [t] — on dit [ti-ket]'],
+    ans:0, expl:'Correct ! Le T de -et est muet. On dit [ti-ke].' },
+  { q:'&laquo;&nbsp;danser&nbsp;&raquo; et &laquo;&nbsp;dansez&nbsp;&raquo; : comment les prononce-t-on&nbsp;?',
+    opts:['Pareil ! Les deux font [dan-se]', 'Différemment : [dan-ser] et [dan-sez]'],
+    ans:0, expl:'Oui ! Infinitif -er et forme "vous" -ez = exactement le même son [e].' },
+];
+
+var wordsList = [
+  { text:'parler',  suf:'er', phon:'[par-le]' },
+  { text:'chanter', suf:'er', phon:'[chan-te]' },
+  { text:'manger',  suf:'er', phon:'[man-je]'  },
+  { text:'danser',  suf:'er', phon:'[dan-se]'  },
+  { text:'parlez',  suf:'ez', phon:'[par-le]'  },
+  { text:'mangez',  suf:'ez', phon:'[man-je]'  },
+  { text:'chantez', suf:'ez', phon:'[chan-te]' },
+  { text:'poulet',  suf:'et', phon:'[pou-le]'  },
+  { text:'bouquet', suf:'et', phon:'[bou-ke]'  },
+  { text:'ticket',  suf:'et', phon:'[ti-ke]'   },
+  { text:'table',   suf:'e',  phon:'[tabl]'    },
+  { text:'phrase',  suf:'e',  phon:'[fra-z]'   },
+  { text:'pomme',   suf:'e',  phon:'[pom]'     },
+];
+
+var sentencesList = [
+  { text:'Vous aimez parler français.',        note:'-ez + -er' },
+  { text:'Je vais manger un poulet.',           note:'-er + -et' },
+  { text:'La table est grande.',                note:'e muet' },
+  { text:'Vous pouvez chanter et danser.',      note:'-ez + -er x2' },
+  { text:'Le bouquet est sur la table.',        note:'-et + e muet' },
+  { text:'Elle aime cette phrase simple.',      note:'e muet x2' },
+];
+
+var artQuiz = [
+  { type:'mcq', q:'___ livre est sur la table. (ce livre précis)',              opts:['le','la','un','une'],  ans:'le',   expl:'Masculin singulier, chose connue → LE' },
+  { type:'mcq', q:'___ fille s\'appelle Sophie.',                               opts:['La','Une','Le','Les'], ans:'La',   expl:'Féminin singulier, personne connue → LA' },
+  { type:'mcq', q:'___ enfants arrivent à l\'école.',                           opts:['Les','Des','Le','La'], ans:'Les',  expl:'Pluriel, les enfants en général → LES' },
+  { type:'mcq', q:'J\'ai ___ chien. (première mention)',                        opts:['un','le','des','une'], ans:'un',   expl:'Masculin singulier, 1ère mention → UN' },
+  { type:'mcq', q:'C\'est ___ belle maison. (première mention)',                opts:['une','la','un','les'], ans:'une',  expl:'Féminin singulier, non spécifique → UNE' },
+  { type:'mcq', q:'Il y a ___ enfants dans le parc.',                           opts:['des','les','de','un'], ans:'des',  expl:'Pluriel indéfini → DES' },
+  { type:'mcq', q:'___ chat est noir. (le chat qu\'on connaît)',                opts:['Le','Un','La','Les'],  ans:'Le',   expl:'Chat précis → LE (défini)' },
+  { type:'mcq', q:'J\'ai adopté ___ chat hier.',                                opts:['un','le','la','des'],  ans:'un',   expl:'Première mention → UN (indéfini)' },
+  { type:'mcq', q:'J\'aime ___ café le matin. (café en général)',               opts:['le','un','du','la'],   ans:'le',   expl:'Article défini pour une chose en général → LE' },
+  { type:'mcq', q:'___ ami de Paul est sympa.',                                 opts:["L'","Le","Un","La"],   ans:"L'",   expl:'Masculin singulier devant voyelle → L\'' },
+  { type:'fill', q:'___ professeur explique la leçon. Il est excellent.',       ans:['Le'],       expl:'On parle de CE professeur → LE' },
+  { type:'fill', q:'C\'est ___ professeur très sympa. (première fois)',         ans:['un'],       expl:'1ère mention → UN' },
+  { type:'fill', q:'___ soleil brille aujourd\'hui.',                           ans:['Le'],       expl:'Le soleil est unique → LE' },
+  { type:'fill', q:'J\'ai acheté ___ livre et ___ magazine.',                   ans:['un','un'],  expl:'1ère mention x2 → UN + UN' },
+  { type:'fill', q:'___ livres sont sur ___ table.',                            ans:['Les','la'], expl:'Pluriel connu + féminin connu → LES + LA' },
+];
+
+var oralData = [
+  { prompt:'Présentez-vous : dites votre prénom et votre âge.',
+    model:'Je m\'appelle Marie. J\'ai vingt ans.',
+    hint:'Je m\'appelle... / J\'ai ... ans.' },
+  { prompt:'Décrivez votre matin avec 3 activités.',
+    model:'Le matin, je me réveille à sept heures. Je me douche et je prends le petit-déjeuner.',
+    hint:'Le matin / je me... / je prends...' },
+  { prompt:'Faites une phrase avec UN article défini et UN article indéfini.',
+    model:'J\'ai un chien. Le chien s\'appelle Max.',
+    hint:'J\'ai un... / Le ... s\'appelle...' },
+  { prompt:'Dites 3 verbes en -ER et conjuguez-les avec je.',
+    model:'Je parle, je mange, je chante.',
+    hint:'parler, manger, chanter, danser, étudier...' },
+  { prompt:'Décrivez la salle de classe avec 3 articles différents.',
+    model:'Il y a un tableau, une table et des chaises dans la classe.',
+    hint:'Il y a / un / une / des' },
+  { prompt:'Posez une question simple en français et répondez-y.',
+    model:'Tu aimes le café ? Oui, j\'aime le café.',
+    hint:'Sujet + verbe + complément ?' },
+];
+
+// ── BUILD ─────────────────────────────────────────────────
+
+function buildPhonemeGrid() {
+  var el = document.getElementById('phoneme-grid');
+  var html = '';
+  for (var i = 0; i < phonemes.length; i++) {
+    var p = phonemes[i];
+    html += '<div class="phoneme-card" data-speak="' + p.say + '">'
+          + '<span class="sound">' + p.sound + '</span>'
+          + '<div class="phon">' + p.phon + '</div>'
+          + '<div class="exs">' + p.exs + '</div>'
+          + '<div class="pico">&#9654;</div>'
+          + '</div>';
+  }
+  el.innerHTML = html;
+  var cards = el.querySelectorAll('.phoneme-card');
+  for (var j = 0; j < cards.length; j++) {
+    (function(c) {
+      c.addEventListener('click', function() { speak(c.getAttribute('data-speak'), false); });
+    })(cards[j]);
+  }
+}
+
+function buildPairs() {
+  var el = document.getElementById('pairs-list');
+  var html = '';
+  for (var i = 0; i < pairs.length; i++) {
+    var p = pairs[i];
+    var id = 'prec' + i;
+    var rootA = p.a.slice(0, p.a.length - 2), sufA = p.a.slice(-2);
+    var rootB = p.b.slice(0, p.b.length - 2), sufB = p.b.slice(-2);
+    html += '<div class="ex-card">'
+          + '<h3>Paire ' + (i+1) + ' <span>&#8212; ' + p.note + '</span></h3>'
+          + '<div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem">'
+          + '<div class="listen-item" style="flex:1;min-width:130px">'
+          + '<div class="lw">' + rootA + '<span>' + sufA + '</span></div>'
+          + '<button class="btn btn-blue" data-speak="' + p.a + '" data-slow="0">&#9654; Ecouter</button>'
+          + '<button class="btn btn-slow" data-speak="' + p.a + '" data-slow="1">Lent</button>'
+          + '</div>'
+          + '<div class="listen-item" style="flex:1;min-width:130px">'
+          + '<div class="lw">' + rootB + '<span>' + sufB + '</span></div>'
+          + '<button class="btn btn-blue" data-speak="' + p.b + '" data-slow="0">&#9654; Ecouter</button>'
+          + '<button class="btn btn-slow" data-speak="' + p.b + '" data-slow="1">Lent</button>'
+          + '</div>'
+          + '</div>'
+          + makeRecZone(id)
+          + '</div>';
+  }
+  el.innerHTML = html;
+  bindSpeakBtns(el);
+  bindRecBtns(el);
+}
+
+function buildPronQuiz() {
+  var el = document.getElementById('pron-quiz');
+  var html = '';
+  for (var i = 0; i < pronQuizData.length; i++) {
+    var qid = 'pq' + i;
+    var q = pronQuizData[i];
+    var optsHtml = '';
+    for (var o = 0; o < q.opts.length; o++) {
+      optsHtml += '<button class="mcq-opt" data-qid="' + qid + '" data-idx="' + i + '" data-val="' + o + '">' + q.opts[o] + '</button>';
+    }
+    html += '<div class="ex-card" id="' + qid + '">'
+          + '<h3>Question ' + (i+1) + '</h3>'
+          + '<div class="mcq-q">' + q.q + '</div>'
+          + '<div class="mcq-opts">' + optsHtml + '</div>'
+          + '<div class="feedback" id="' + qid + '-fb"></div>'
+          + '</div>';
+  }
+  el.innerHTML = html;
+  var allOpts = el.querySelectorAll('.mcq-opt');
+  for (var j = 0; j < allOpts.length; j++) {
+    (function(btn) {
+      btn.addEventListener('click', function() {
+        var qid = btn.getAttribute('data-qid');
+        var idx = parseInt(btn.getAttribute('data-idx'));
+        var val = parseInt(btn.getAttribute('data-val'));
+        var q   = pronQuizData[idx];
+        var card = document.getElementById(qid);
+        var cardBtns = card.querySelectorAll('.mcq-opt');
+        for (var k = 0; k < cardBtns.length; k++) cardBtns[k].disabled = true;
+        var fb = document.getElementById(qid + '-fb');
+        pronTot++;
+        if (val === q.ans) {
+          btn.classList.add('correct');
+          fb.className = 'feedback ok';
+          fb.textContent = 'Correct ! ' + q.expl;
+          pronOk++;
+        } else {
+          btn.classList.add('wrong');
+          for (var k = 0; k < cardBtns.length; k++) {
+            if (parseInt(cardBtns[k].getAttribute('data-val')) === q.ans) cardBtns[k].classList.add('correct');
+          }
+          fb.className = 'feedback ko';
+          fb.textContent = 'Pas tout à fait. ' + q.expl;
+        }
+        fb.style.display = 'block';
+        updatePron();
+      });
+    })(allOpts[j]);
+  }
+}
+
+function buildWordsList() {
+  var el = document.getElementById('words-list');
+  var html = '';
+  for (var i = 0; i < wordsList.length; i++) {
+    var w = wordsList[i];
+    var id = 'wrec' + i;
+    var root = w.text.slice(0, w.text.length - w.suf.length);
+    html += '<div style="margin-bottom:.6rem">'
+          + '<div class="listen-item">'
+          + '<div class="lw">' + root + '<span>' + w.suf + '</span></div>'
+          + '<div class="lphon">' + w.phon + '</div>'
+          + '<button class="btn btn-blue" data-speak="' + w.text + '" data-slow="0">&#9654; Normal</button>'
+          + '<button class="btn btn-slow" data-speak="' + w.text + '" data-slow="1">Lent</button>'
+          + '<button class="btn-rec" data-pb="' + id + '" style="padding:.32rem .75rem;font-size:.72rem"><span class="rdot"></span> Rec</button>'
+          + '</div>'
+          + '<div class="audio-pb" id="' + id + '" style="margin:.2rem 0 0 .5rem"><audio controls></audio></div>'
+          + '<div class="rec-status" style="margin:.15rem 0 0 .5rem"></div>'
+          + '</div>';
+  }
+  el.innerHTML = html;
+  bindSpeakBtns(el);
+  bindRecBtns(el);
+}
+
+function buildSentencesList() {
+  var el = document.getElementById('sentences-list');
+  var html = '';
+  for (var i = 0; i < sentencesList.length; i++) {
+    var s = sentencesList[i];
+    var id = 'srec' + i;
+    html += '<div style="margin-bottom:.7rem">'
+          + '<div class="listen-item" style="flex-wrap:wrap">'
+          + '<div style="flex:1;min-width:180px">'
+          + '<div class="lw" style="font-size:.92rem">' + s.text + '</div>'
+          + '<div class="lphon" style="display:block">' + s.note + '</div>'
+          + '</div>'
+          + '<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">'
+          + '<button class="btn btn-blue" data-speak="' + s.text + '" data-slow="0">&#9654; Normal</button>'
+          + '<button class="btn btn-slow" data-speak="' + s.text + '" data-slow="1">Lent</button>'
+          + '<button class="btn-rec" data-pb="' + id + '" style="padding:.32rem .75rem;font-size:.72rem"><span class="rdot"></span> Rec</button>'
+          + '</div>'
+          + '<div class="audio-pb" id="' + id + '" style="width:100%"><audio controls></audio></div>'
+          + '</div>'
+          + '<div class="rec-status" style="margin:.15rem 0 0 .5rem"></div>'
+          + '</div>';
+  }
+  el.innerHTML = html;
+  bindSpeakBtns(el);
+  bindRecBtns(el);
+}
+
+function buildArticlesQuiz() {
+  var el = document.getElementById('articles-quiz');
+  var html = '';
+  for (var i = 0; i < artQuiz.length; i++) {
+    var q = artQuiz[i];
+    var qid = 'aq' + i;
+    if (q.type === 'mcq') {
+      var optsHtml = '';
+      for (var o = 0; o < q.opts.length; o++) {
+        optsHtml += '<button class="mcq-opt" data-qid="' + qid + '" data-idx="' + i + '" data-val="' + q.opts[o] + '">' + q.opts[o] + '</button>';
+      }
+      var fullSentence = q.q.replace('___', q.ans).replace(/\s*\([^)]*\)/g, '');
+      html += '<div class="ex-card" id="' + qid + '">'
+            + '<h3>Question ' + (i+1) + ' <span>&#8212; Choix multiple</span></h3>'
+            + '<div class="mcq-q">' + q.q + '</div>'
+            + '<div class="mcq-opts">' + optsHtml + '</div>'
+            + '<div style="margin-top:.5rem">'
+            + '<button class="btn btn-blue listen-ans" data-ans="' + q.ans + '" data-full="' + fullSentence + '" style="display:none">&#9654; Écouter la réponse</button>'
+            + '</div>'
+            + '<div class="feedback" id="' + qid + '-fb"></div>'
+            + '</div>';
+    } else {
+      var parts = q.q.split('___');
+      var qHTML = '';
+      for (var p = 0; p < parts.length; p++) {
+        qHTML += parts[p];
+        if (p < parts.length - 1) {
+          qHTML += '<input class="fill-in" id="' + qid + '-i' + p + '" placeholder="___" autocomplete="off" spellcheck="false">';
+        }
+      }
+      var fillAns = q.ans.join(', ');
+      var fillFull = q.q.replace(/___/g, function(m, offset, str) {
+        var count = (str.slice(0, offset).match(/___/g) || []).length;
+        return q.ans[count] || m;
+      }).replace(/\s*\([^)]*\)/g, '');
+      html += '<div class="ex-card" id="' + qid + '">'
+            + '<h3>Question ' + (i+1) + ' <span>&#8212; Complétez</span></h3>'
+            + '<div class="mcq-q" style="font-size:.93rem">' + qHTML + '</div>'
+            + '<div style="margin-top:.7rem;display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">'
+            + '<button class="btn btn-check" data-qid="' + qid + '" data-idx="' + i + '">Vérifier</button>'
+            + '<button class="btn btn-reset" data-qid="' + qid + '" data-idx="' + i + '">Recommencer</button>'
+            + '<button class="btn btn-blue listen-ans" data-ans="' + fillAns + '" data-full="' + fillFull + '" style="display:none">&#9654; Écouter la réponse</button>'
+            + '</div>'
+            + '<div class="feedback" id="' + qid + '-fb"></div>'
+            + '</div>';
+    }
+  }
+  el.innerHTML = html;
+
+  // MCQ answer handler — révèle le bouton écouter après réponse
+  var opts = el.querySelectorAll('.mcq-opt');
+  for (var j = 0; j < opts.length; j++) {
+    (function(btn) {
+      btn.addEventListener('click', function() {
+        var qid = btn.getAttribute('data-qid');
+        var idx = parseInt(btn.getAttribute('data-idx'));
+        var val = btn.getAttribute('data-val');
+        var q   = artQuiz[idx];
+        var card = document.getElementById(qid);
+        var allBtns = card.querySelectorAll('.mcq-opt');
+        for (var k = 0; k < allBtns.length; k++) allBtns[k].disabled = true;
+        var fb = document.getElementById(qid + '-fb');
+        artTot++;
+        if (val === q.ans) {
+          btn.classList.add('correct');
+          fb.className = 'feedback ok';
+          fb.textContent = 'Bravo ! ' + q.expl;
+          artOk++;
+        } else {
+          btn.classList.add('wrong');
+          for (var k = 0; k < allBtns.length; k++) {
+            if (allBtns[k].getAttribute('data-val') === q.ans) allBtns[k].classList.add('correct');
+          }
+          fb.className = 'feedback ko';
+          fb.textContent = 'Pas tout à fait. ' + q.expl;
+        }
+        fb.style.display = 'block';
+        // Révèle le bouton "Écouter la réponse"
+        var listenBtn = card.querySelector('.listen-ans');
+        if (listenBtn) listenBtn.style.display = 'inline-flex';
+        updateArt();
+      });
+    })(opts[j]);
+  }
+
+  // Fill check — révèle aussi le bouton écouter
+  var checkBtns = el.querySelectorAll('.btn-check');
+  for (var jj = 0; jj < checkBtns.length; jj++) {
+    (function(btn) {
+      btn.addEventListener('click', function() {
+        var qid = btn.getAttribute('data-qid');
+        var idx = parseInt(btn.getAttribute('data-idx'));
+        var q   = artQuiz[idx];
+        var fb  = document.getElementById(qid + '-fb');
+        var allOk = true;
+        artTot++;
+        for (var a = 0; a < q.ans.length; a++) {
+          var inp = document.getElementById(qid + '-i' + a);
+          if (!inp) continue;
+          inp.disabled = true;
+          if (inp.value.trim().toLowerCase() === q.ans[a].toLowerCase()) {
+            inp.classList.add('correct');
+          } else {
+            inp.classList.add('wrong');
+            inp.value = q.ans[a];
+            allOk = false;
+          }
+        }
+        if (allOk) {
+          fb.className = 'feedback ok'; fb.textContent = 'Parfait ! ' + q.expl; artOk++;
+        } else {
+          fb.className = 'feedback ko'; fb.textContent = 'Regarde la correction. ' + q.expl;
+        }
+        fb.style.display = 'block';
+        // Révèle le bouton "Écouter la réponse"
+        var card = document.getElementById(qid);
+        var listenBtn = card.querySelector('.listen-ans');
+        if (listenBtn) listenBtn.style.display = 'inline-flex';
+        updateArt();
+      });
+    })(checkBtns[jj]);
+  }
+
+  var resetBtns = el.querySelectorAll('.btn-reset');
+  for (var jjj = 0; jjj < resetBtns.length; jjj++) {
+    (function(btn) {
+      btn.addEventListener('click', function() {
+        var qid = btn.getAttribute('data-qid');
+        var idx = parseInt(btn.getAttribute('data-idx'));
+        var q   = artQuiz[idx];
+        var fb  = document.getElementById(qid + '-fb');
+        for (var a = 0; a < q.ans.length; a++) {
+          var inp = document.getElementById(qid + '-i' + a);
+          if (!inp) continue;
+          inp.disabled = false; inp.value = '';
+          inp.classList.remove('correct', 'wrong');
+        }
+        fb.style.display = 'none';
+        // Cache à nouveau le bouton écouter
+        var card = document.getElementById(qid);
+        var listenBtn = card.querySelector('.listen-ans');
+        if (listenBtn) listenBtn.style.display = 'none';
+      });
+    })(resetBtns[jjj]);
+  }
+
+  bindSpeakBtns(el);
+
+  // Boutons "Écouter la réponse" — annonce la réponse puis la phrase complète
+  var listenBtns = el.querySelectorAll('.listen-ans');
+  for (var ll = 0; ll < listenBtns.length; ll++) {
+    (function(btn) {
+      btn.addEventListener('click', function() {
+        var ans  = btn.getAttribute('data-ans');
+        var full = btn.getAttribute('data-full');
+        speakSequence([
+          { text: 'La bonne réponse est :',   rate: 'announce', pause: 300 },
+          { text: ans,                          rate: 'slow',    pause: 700 },
+          { text: 'Maintenant, la phrase complète :', rate: 'announce', pause: 300 },
+          { text: full,                         rate: 'normal',  pause: 0   },
+        ]);
+      });
+    })(listenBtns[ll]);
+  }
+}
+
+function buildOralList() {
+  var el = document.getElementById('oral-list');
+  var html = '';
+  for (var i = 0; i < oralData.length; i++) {
+    var item = oralData[i];
+    var id   = 'orec' + i;
+    var modelClean = item.model.replace(/\'/g, ' ');
+    html += '<div class="oral-item">'
+          + '<div class="oral-prompt">' + (i+1) + '. ' + item.prompt + '</div>'
+          + '<div class="oral-hint">Aide : ' + item.hint + '</div>'
+          + '<div class="oral-ctrls">'
+          + '<button class="btn btn-blue" data-speak="' + modelClean + '" data-slow="0">&#9654; Modele</button>'
+          + '<button class="btn btn-slow" data-speak="' + modelClean + '" data-slow="1">Modele lent</button>'
+          + '<button class="btn-rec" data-pb="' + id + '"><span class="rdot"></span> Enregistrer</button>'
+          + '</div>'
+          + '<div class="rec-status" style="margin-top:.4rem"></div>'
+          + '<div class="audio-pb" id="' + id + '"><audio controls></audio></div>'
+          + '</div>';
+  }
+  el.innerHTML = html;
+  bindSpeakBtns(el);
+  bindRecBtns(el);
+}
+
+// ── TABS ─────────────────────────────────────────────────
+var tabBtns = document.querySelectorAll('.tab-btn');
+for (var t = 0; t < tabBtns.length; t++) {
+  (function(btn) {
+    btn.addEventListener('click', function() {
+      for (var i = 0; i < tabBtns.length; i++) tabBtns[i].classList.remove('active');
+      var sections = document.querySelectorAll('.section');
+      for (var i = 0; i < sections.length; i++) sections[i].classList.remove('active');
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.getAttribute('data-tab')).classList.add('active');
+    });
+  })(tabBtns[t]);
+}
+
+// ── INIT ─────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', function() {
+  window.speechSynthesis.getVoices();
+  buildPhonemeGrid();
+  buildPairs();
+  buildPronQuiz();
+  buildWordsList();
+  buildSentencesList();
+  buildArticlesQuiz();
+  buildOralList();
+  updateArt();
+  updatePron();
+});
+
+})();
+</script>
+</body>
+</html>
